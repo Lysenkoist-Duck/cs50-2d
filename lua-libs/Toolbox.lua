@@ -9,4 +9,8 @@ function Toolbox.clamp(inp, min, max)
     return math.max(math.min(inp, max), min)
 end
 
+function Toolbox.random_between(range)
+    return range[1] + math.random() * (range[2] - range[1])
+end
+
 return Toolbox

@@ -9,6 +9,7 @@ package.path = package.path .. ";" .. os.getenv("HOME") .. "/Projects/cs50 2d/lu
 push = require "push"
 Class = require "class"
 
+Fonts = require "Fonts"
 Collections = require "Collections"
 Audio = require "Audio"
 Debug = require "Debug"
@@ -24,13 +25,10 @@ function love.load()
     -- Adding an epoch-based seed
     math.randomseed(os.time())
 
-    -- Getting a time reference
-    now = love.timer.getTime()
-
     -- Loading Fonts
-    small_font = love.graphics.newFont("font.ttf", 8)
-    large_font = love.graphics.newFont("font.ttf", 16)
-    score_font = love.graphics.newFont("font.ttf", 32)
+    small_font = Fonts.newFont("font.ttf", 8)
+    large_font = Fonts.newFont("font.ttf", 16)
+    score_font = Fonts.newFont("font.ttf", 32)
 
     -- Loading Sounds
     audios = {
@@ -149,16 +147,13 @@ function love.keypressed(key)
 end
 
 function love.update(dt)
-    -- Updating my time reference
-    now = love.timer.getTime()
-
     if game_state == "serve" then
         ball:reset()
         player1:reset(player1.score)
         player2:reset(player2.score)
 
         if server == 2 then
-            ball.dx = -ball.dx -- dx is defined as positive on ball:reset()
+            ball.angle = math.pi - ball.angle
         end
     elseif game_state == "play" then
         -- Checks whether the ball is colliding with either paddle

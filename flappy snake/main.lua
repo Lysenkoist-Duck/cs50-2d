@@ -15,6 +15,13 @@ Debug = require "Debug"
 
 require "Snake"
 require "Pipe"
+require "PipePair"
+
+-- Import all state machine code
+-- require 'StateMachine'
+-- require 'states.BaseState'
+-- require 'states.PlayState'
+-- require 'states.TitleScreenState'
 
 local scroll_counters = {
     ["background"] = 0,
@@ -36,6 +43,8 @@ local spawn_timer = 0
 
 -- Keep track of the last vertical position to avoid the game from being unbeatable
 local last_y = -PIPE_HEIGHT + math.random(80) + 20
+
+local scrolling = true
 
 
 function love.load()
@@ -144,36 +153,52 @@ end
 function love.update(dt)
     -- Update game elements
 
-    -- Scroll bg elements across the screen at different speeds
+    if scrolling then
+        -- Scroll bg elements across the screen at different speeds
 
-    scroll_counters["background"] = (scroll_counters["background"] + SCROLL_SPEEDS["background"] * dt) % LOOPING_POINT
+        scroll_counters["background"] = (scroll_counters["background"] + SCROLL_SPEEDS["background"] * dt) % LOOPING_POINT
 
-    scroll_counters["nature"] = (scroll_counters["nature"] + SCROLL_SPEEDS["nature"] * dt) % LOOPING_POINT
+        scroll_counters["nature"] = (scroll_counters["nature"] + SCROLL_SPEEDS["nature"] * dt) % LOOPING_POINT
 
-    scroll_counters["ground"] = (scroll_counters["ground"] + SCROLL_SPEEDS["ground"] * dt) % LOOPING_POINT
+        scroll_counters["ground"] = (scroll_counters["ground"] + SCROLL_SPEEDS["ground"] * dt) % LOOPING_POINT
 
-    spawn_timer = spawn_timer + dt
+        spawn_timer = spawn_timer + dt
 
-    if spawn_timer > 2 then
-        local y = math.max(-PIPE_HEIGHT + 10, math.min(last_y + math.random(-20, 20), VIRTUAL_HEIGHT - 90 - PIPE_HEIGHT))
-        last_y = y
+        if spawn_timer > 2 then
+            local y = math.max(-PIPE_HEIGHT + 10, math.min(last_y + math.random(-20, 20), VIRTUAL_HEIGHT - 90 - PIPE_HEIGHT))
+            last_y = y
 
-        table.insert(pipes, PipePair(y))
-        spawn_timer = 0
-    end
+            table.insert(pipes, PipePair(y))
+            spawn_timer = 0
+        end
 
-    snake:update(dt)
+        snake:update(dt)
 
-    -- TODO: Move this logic into Pipe.lua
-    -- TODO: Make it so pipes spawn like this: few -> more -> few -> even more/for more time/closer/tighter and so on
-    -- For every pipe in the scene...
-    for k, pipe in pairs(pipes) do
-        -- Run pipe's update method to move it across the scene
-        pipe:update(dt)
+        -- TODO: Make it so pipes spawn like this: few -> more -> few -> even more/for more time/closer/tighter and so on
+        -- TODO: Make pipes move up & down, perhaps abruptly with a sound cue or even based on a certain part of the music
+        -- For every pipe in the scene...
+        for k, pipe in pairs(pipes) do
+            -- Run pipe's update method to move it across the scene
+            pipe:update(dt)
 
-        -- ...if isn't visible anymore, remove it from the scene
-        if pipe.x < -pipe.width then -- or 
-            table.remove(pipes, k)
+            -- Check for collisions
+            for l, p in pairs(pipe.pipes) do
+                if snake:collides(p) then
+                    -- Freeze to show collision
+                    scrolling = false
+                end
+            end
+
+            if pipe.x < -PIPE_WIDTH then
+                pipe.remove = true
+            end
+        end
+
+        -- Flagging then removing is actually a good practice for n reasons, like if other things might need to do something to do with about to be removed thing
+        for k, pipe in pairs(pipes) do
+            if pipe.remove then
+                table.remove(pipes, k)
+            end
         end
     end
 

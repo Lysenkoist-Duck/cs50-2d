@@ -1,6 +1,7 @@
 local Audio = {}
 local DEFAULT_MAX_VOICES = 4
 -- TODO: Delete unused voices over time
+-- TODO: Ensure sounds never repeat pitch
 
 function Audio.newPitchableSound(path, max_voices)
     local LIB_ROOT = os.getenv("HOME") .. "/Projects/cs50 2d/lua-libs/assets/audio"

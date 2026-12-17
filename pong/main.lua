@@ -129,12 +129,12 @@ function love.keypressed(key)
             -- Move down the selection for P2
             player2.ai = Collections.cycle_through(player_options, player2.ai, "forward", "index")
         end
-    elseif key == 'n' then
-        audios["tum"]()
-    elseif key == 'b' then
-        audios["pum"]()
-    elseif key == 'm' then
-        audios["plim"]()
+    -- elseif key == 'n' then
+    --     audios["tum"]()
+    -- elseif key == 'b' then
+    --     audios["pum"]()
+    -- elseif key == 'm' then
+    --     audios["plim"]()
     end
     
     -- TODO: Restart with R (hold or double press? settings!)

@@ -10,18 +10,21 @@ package.path = package.path .. ";" .. os.getenv("HOME") .. "/Projects/cs50 2d/lu
 push = require "push"
 Class = require "class"
 
+Toolbox = require "Toolbox"
 Fonts = require "Fonts"
 Debug = require "Debug"
+
+-- Import all state machine code
+require "StateMachine"
+require "states.BaseState"
+require "states.StartState"
+require "states.PlayState"
+require "states.CountdownState"
+require "states.ScoreState"
 
 require "Snake"
 require "Pipe"
 require "PipePair"
-
--- Import all state machine code
--- require 'StateMachine'
--- require 'states.BaseState'
--- require 'states.PlayState'
--- require 'states.TitleScreenState'
 
 local scroll_counters = {
     ["background"] = 0,
@@ -35,16 +38,14 @@ local SCROLL_SPEEDS = {
     ["ground"] = 60,
 }
 
--- Table for storing the pairs of pipes
-local pipes = {}
+-- -- Table for storing the pairs of pipes
+-- local pipes = {}
 
--- Pipe spawn timer
-local spawn_timer = 0
+-- -- Pipe spawn timer
+-- local spawn_timer = 0
 
--- Keep track of the last vertical position to avoid the game from being unbeatable
-local last_y = -PIPE_HEIGHT + math.random(80) + 20
-
-local scrolling = true
+-- -- Keep track of the last vertical position to avoid the game from being unbeatable
+-- local last_y = -PIPE_HEIGHT + math.random(80) + 20
 
 
 function love.load()
@@ -58,8 +59,12 @@ function love.load()
     love.math.setRandomSeed(os.time())
 
     -- Loading Fonts
-    small_font = Fonts.newFont("font.ttf", 8)
-    large_font = Fonts.newFont("font.ttf", 16)
+    sm_font = Fonts.newFont("font.ttf", 8)
+    lg_font = Fonts.newFont("font.ttf", 16)
+    
+    md_flappy_font = Fonts.newFont("flappy.ttf", 14)
+    lg_flappy_font = Fonts.newFont("flappy.ttf", 28)
+    xlg_flappy_font = Fonts.newFont("flappy.ttf", 56)
 
     -- Loading Images
     background = love.graphics.newImage("imgs/background.png")
@@ -69,8 +74,8 @@ function love.load()
     -- Setting the looping point for creating the parallax effect
     LOOPING_POINT = background:getWidth()
 
-    -- Loading up the Snake
-    snake = Snake()
+    -- -- Loading up the Snake
+    -- snake = Snake()
 
     -- Loading Sprites
     sprites = {}
@@ -96,7 +101,15 @@ function love.load()
         }
     )
 
-    game_state = "start"
+    -- Initialize state machine with the state-returning functions
+    gStateMachine = StateMachine {
+        ["start"] = function() return StartState() end,
+        ["play"] = function() return PlayState() end,
+        ["score"] = function() return ScoreState() end,
+        ["countdown"] = function() return CountdownState() end,
+    }
+    -- Start the game with the 1st state being the start one
+    gStateMachine:change("start")
 
     love.keyboard.keysPressed = {}
 end
@@ -153,54 +166,15 @@ end
 function love.update(dt)
     -- Update game elements
 
-    if scrolling then
-        -- Scroll bg elements across the screen at different speeds
+    -- Scroll bg elements across the screen at different speeds
 
-        scroll_counters["background"] = (scroll_counters["background"] + SCROLL_SPEEDS["background"] * dt) % LOOPING_POINT
+    scroll_counters["background"] = (scroll_counters["background"] + SCROLL_SPEEDS["background"] * dt) % LOOPING_POINT
 
-        scroll_counters["nature"] = (scroll_counters["nature"] + SCROLL_SPEEDS["nature"] * dt) % LOOPING_POINT
+    scroll_counters["nature"] = (scroll_counters["nature"] + SCROLL_SPEEDS["nature"] * dt) % LOOPING_POINT
 
-        scroll_counters["ground"] = (scroll_counters["ground"] + SCROLL_SPEEDS["ground"] * dt) % LOOPING_POINT
+    scroll_counters["ground"] = (scroll_counters["ground"] + SCROLL_SPEEDS["ground"] * dt) % LOOPING_POINT
 
-        spawn_timer = spawn_timer + dt
-
-        if spawn_timer > 2 then
-            local y = math.max(-PIPE_HEIGHT + 10, math.min(last_y + math.random(-20, 20), VIRTUAL_HEIGHT - 90 - PIPE_HEIGHT))
-            last_y = y
-
-            table.insert(pipes, PipePair(y))
-            spawn_timer = 0
-        end
-
-        snake:update(dt)
-
-        -- TODO: Make it so pipes spawn like this: few -> more -> few -> even more/for more time/closer/tighter and so on
-        -- TODO: Make pipes move up & down, perhaps abruptly with a sound cue or even based on a certain part of the music
-        -- For every pipe in the scene...
-        for k, pipe in pairs(pipes) do
-            -- Run pipe's update method to move it across the scene
-            pipe:update(dt)
-
-            -- Check for collisions
-            for l, p in pairs(pipe.pipes) do
-                if snake:collides(p) then
-                    -- Freeze to show collision
-                    scrolling = false
-                end
-            end
-
-            if pipe.x < -PIPE_WIDTH then
-                pipe.remove = true
-            end
-        end
-
-        -- Flagging then removing is actually a good practice for n reasons, like if other things might need to do something to do with about to be removed thing
-        for k, pipe in pairs(pipes) do
-            if pipe.remove then
-                table.remove(pipes, k)
-            end
-        end
-    end
+    gStateMachine:update(dt)
 
     love.keyboard.keysPressed = {}
 end
@@ -215,10 +189,7 @@ function love.draw()
     love.graphics.draw(nature, -scroll_counters["nature"], 0)
     love.graphics.draw(nature, -scroll_counters["nature"] + LOOPING_POINT, 0)
 
-    -- Draw the pipes
-    for k, pipe in pairs(pipes) do
-        pipe:render()
-    end
+    gStateMachine:render()
 
     love.graphics.draw(ground, -scroll_counters["ground"], 0)
     love.graphics.draw(ground, -scroll_counters["ground"] + LOOPING_POINT, 0)
@@ -228,8 +199,6 @@ function love.draw()
     if show_fps then
         Debug.display_fps()
     end
-
-    snake:render()
 
     push.finish()
 end

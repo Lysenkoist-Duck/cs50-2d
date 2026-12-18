@@ -3,13 +3,6 @@ Pipe = Class{}
 -- Load the image externally and only once, and not per instantation(typo?)
 local PIPE_IMAGE = love.graphics.newImage("imgs/pipe.png")
 
--- Inverted scroll, aka the speed at which the pipe goes right to left
-PIPE_SPEED = 60
-
--- Global pipe dimensions
-PIPE_HEIGHT = PIPE_IMAGE:getHeight() -- 144
-PIPE_WIDTH = PIPE_IMAGE:getWidth() -- 41
-
 function Pipe:init(side, y)
     self.x = VIRTUAL_WIDTH
     self.y = y

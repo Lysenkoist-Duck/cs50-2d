@@ -1,12 +1,12 @@
 Snake = Class{}
 
-local GRAVITY = 980
+local GRAVITY = 850
 
 function Snake:init()
     -- Load the snake img and assign its dimensions
     self.image = love.graphics.newImage("imgs/cobrinha_cabeça0.png")
-    self.width = self.image:getWidth()
-    self.height = self.image:getHeight()
+    self.width = self.image:getWidth() -- 28
+    self.height = self.image:getHeight() -- 18
 
     -- Place snake in the middle of the screen
     self.x = VIRTUAL_WIDTH / 2 - (self.width)
@@ -33,13 +33,14 @@ function Snake:update(dt)
     -- Apply gravity to vertical speed
     self.dy = self.dy + GRAVITY * dt
 
+    -- TODO: Input config
     -- TODO: Decide wether to make its jump strength related to how long/hard the button was pressed, I could instead of track time make each frame in which the button as pressed deduct some amount from dy up to a limit and it'd only start deducting again after release and/or falling a bit
     --  Alternatively, make different buttons for different jumps
     -- Apply negative vertical acceleration on SPACE
     if love.keyboard.wasPressed('x') or love.keyboard.wasPressed('space') then
-        self.dy = -300
+        self.dy = -350
     elseif love.keyboard.wasPressed('z') then
-        self.dy = -100
+        self.dy = -150
     -- TODO: Ponder wether deducting a value from dy wouldn't be more interesting sometimes at least
 
     -- TODO: Ponder about more interesting ways to tweak the gameplay, like cooldown for the different jumps, dashes, and other movement options, aside from power up and foods that give you more health and attach tails onto the snake

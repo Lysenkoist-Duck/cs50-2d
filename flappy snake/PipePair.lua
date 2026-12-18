@@ -1,6 +1,6 @@
 PipePair = Class{}
 
-local GAP_HEIGHT = 90
+local GAP_HEIGHT = 75
 
 function PipePair:init(y)
     -- Spawn the pipes after the right edge of the screen

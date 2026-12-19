@@ -32,9 +32,9 @@ function love.load()
 
     -- Loading Sounds
     audios = {
-        ["tum"] = Audio.newPitchableSound("tum.wav"),
-        ["pum"] = Audio.newPitchableSound("pum.wav"),
-        ["plim"] = Audio.newPitchableSound("plim.wav")
+        ["tum"] = Audio.newSound("tum.wav"),
+        ["pum"] = Audio.newSound("pum.wav"),
+        ["plim"] = Audio.newSound("plim.wav")
     }
 
     love.window.setMode(WINDOW_WIDTH, WINDOW_HEIGHT, {
@@ -129,12 +129,6 @@ function love.keypressed(key)
             -- Move down the selection for P2
             player2.ai = Collections.cycle_through(player_options, player2.ai, "forward", "index")
         end
-    -- elseif key == 'n' then
-    --     audios["tum"]()
-    -- elseif key == 'b' then
-    --     audios["pum"]()
-    -- elseif key == 'm' then
-    --     audios["plim"]()
     end
     
     -- TODO: Restart with R (hold or double press? settings!)

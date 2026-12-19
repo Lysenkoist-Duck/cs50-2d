@@ -1,9 +1,9 @@
 local Audio = {}
 local DEFAULT_MAX_VOICES = 4
 -- TODO: Delete unused voices over time
--- TODO: Ensure sounds never repeat pitch
+-- TODO: Ensure sounds never repeat the previous pitch
 
-function Audio.newPitchableSound(path, max_voices)
+function Audio.newSound(path, max_voices)
     local LIB_ROOT = os.getenv("HOME") .. "/Projects/cs50 2d/lua-libs/assets/audio"
     local full_path = LIB_ROOT .. "/" .. path
 
@@ -47,32 +47,52 @@ function Audio.newPitchableSound(path, max_voices)
 
         if not source then
             if voice_count < max_voices then
-                -- All voices are busy, but we can create another.
+                -- All voices are busy, so we can create another
                 source = voices[next_voice]:clone()
                 voices[#voices + 1] = source
                 selected_index = #voices
             else
-                -- All voices are busy and the pool is full.
+                -- Too many voices created, we reuse whichever is closer to finish
                 selected_index = next_voice
                 source = voices[selected_index]
             end
         end
 
-        -- Start the next search after the voice we selected.
+        -- Get the next voice in line
         next_voice = selected_index % #voices + 1
 
-        -- Stop the selected instance in case its previous sound
-        -- is still playing. This can cut off an overlapping sound
-        -- if the entire pool is already busy.
+        -- Stop the selected instance in case its previous sound is still playing
+        -- It may cut off an overlapping sound if all sounds are busy.
         source:stop()
 
-        -- Convert semitones into LÖVE's pitch multiplier.
-        -- Every 12 semitones doubles the playback frequency.
+        -- Convert semitones into LÖVE's pitch multiplier
+        -- Every 12 semitones doubles the playback frequency
         source:setPitch(2 ^ (semitones / 12))
 
-        -- Play this instance without restarting the other voices.
+        -- Play this instance without restarting the other voices
         source:play()
     end
+end
+
+function Audio.newMusic(path, loop)
+    local LIB_ROOT = os.getenv("HOME") .. "/Projects/cs50 2d/lua-libs/assets/music"
+    local full_path = LIB_ROOT .. "/" .. path
+
+    local file, err = io.open(full_path, "rb")
+    assert(file, "Could not open " .. full_path .. ": " .. tostring(err))
+    local contents = file:read("*a")
+    file:close()
+
+    local file_data = love.filesystem.newFileData(contents, path)
+    local template = love.audio.newSource(file_data, "static")
+
+    if loop == nil then
+        loop = true
+    end
+
+    template:setLooping(loop)
+
+    return template
 end
 
 return Audio

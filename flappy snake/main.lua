@@ -12,6 +12,7 @@ Class = require "class"
 
 Toolbox = require "Toolbox"
 Fonts = require "Fonts"
+Audio = require "Audio"
 Debug = require "Debug"
 
 -- Import all state machine code
@@ -37,15 +38,6 @@ local SCROLL_SPEEDS = {
     ["nature"] = 50, -- Similar to ground, since it's supposedly quite close to it
     ["ground"] = 60,
 }
-
--- -- Table for storing the pairs of pipes
--- local pipes = {}
-
--- -- Pipe spawn timer
--- local spawn_timer = 0
-
--- -- Keep track of the last vertical position to avoid the game from being unbeatable
--- local last_y = -PIPE_HEIGHT + math.random(80) + 20
 
 
 function love.load()
@@ -74,14 +66,22 @@ function love.load()
     -- Setting the looping point for creating the parallax effect
     LOOPING_POINT = background:getWidth()
 
-    -- -- Loading up the Snake
-    -- snake = Snake()
-
-    -- Loading Sprites
-    sprites = {}
-
     -- Loading Sounds
-    sounds = {}
+    gSounds = {
+        ["jump"] = Audio.newSound("jump.wav"),
+        ["lil_jump"] = Audio.newSound("lil_jump.wav"),
+
+        ["boom"] = Audio.newSound("boom.wav"),
+        ["hurt"] = Audio.newSound("hurt.wav"),
+        
+        ["score"] = Audio.newSound("score.wav"),
+
+        ["music"] = Audio.newMusic("pixel_flight.wav")
+    }
+
+    -- Start music
+    gSounds["music"]:setVolume(0.39) -- 42 is nicee to...
+    gSounds["music"]:play()
 
     -- Settings
     show_fps = false
@@ -112,6 +112,8 @@ function love.load()
     gStateMachine:change("start")
 
     love.keyboard.keysPressed = {}
+
+    love.mouse.buttonsPressed = {}
 end
 
 -- Ensures resizing the window is done correctly
@@ -119,6 +121,7 @@ function love.resize(w, h)
     push.resize(w, h)
 end
 
+-- Keyboard input
 function love.keypressed(key)
     -- Add key to keysPressed table
     love.keyboard.keysPressed[key] = true
@@ -158,9 +161,16 @@ end
 function love.keyboard.wasPressed(key)
     if love.keyboard.keysPressed[key] then
         return true
-    else
-        return false
     end
+end
+
+-- Mouse input
+function love.mousepressed(x, y, button)
+    love.mouse.buttonsPressed[button] = true
+end
+
+function love.mouse.wasPressed(button)
+    return love.mouse.buttonsPressed[button]
 end
 
 function love.update(dt)
@@ -177,6 +187,7 @@ function love.update(dt)
     gStateMachine:update(dt)
 
     love.keyboard.keysPressed = {}
+    love.mouse.buttonsPressed = {}
 end
 
 function love.draw()

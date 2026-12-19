@@ -45,6 +45,7 @@ function PlayState:update(dt)
             if pipe.x + PIPE_WIDTH < self.snake.x then
                 self.score = self.score + 1
                 pipe.scored = true
+                gSounds["score"]()
             end
         end
 
@@ -60,7 +61,7 @@ function PlayState:update(dt)
 
     self.snake:update(dt)
 
-    -- Collision Checks
+    -- Pipe collision check
     for k, pipe in pairs(self.pipes) do
         for l, p in pairs(pipe.pipes) do
             if self.snake:collides(p) then
@@ -70,11 +71,14 @@ function PlayState:update(dt)
                         score = self.score
                     }
                 )
+                gSounds["hurt"]()
+                gSounds["boom"]()
                 return
             end
         end
     end
 
+    -- Ground collision check
     if self.snake.y > VIRTUAL_HEIGHT - 42 then -- My ground is 43 pixels tall
         gStateMachine:change(
             "score",
@@ -82,6 +86,8 @@ function PlayState:update(dt)
                 score = self.score
             }
         )
+        gSounds["hurt"]()
+        gSounds["boom"]()
     end
 end
 

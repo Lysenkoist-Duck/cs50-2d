@@ -2,12 +2,15 @@ CountdownState = Class{__includes = BaseState}
 
 COUNTDOWN_TIME = 0.69
 
+CountdownState["name"] = "countdown"
+
 function CountdownState:init()
     self.count = 3
     self.timer = 0
 end
 
 function CountdownState:update(dt)
+    -- TODO: Add ability to skip the countdown by pressing a jump button 
     self.timer = self.timer + dt
 
     if self.timer > COUNTDOWN_TIME then

@@ -1,24 +1,18 @@
 PlayState = Class{__includes = BaseState}
 
--- Inverted scroll, aka the speed at which the pipe goes right to left
-PIPE_SPEED = 60
-
--- Global pipe dimensions
-PIPE_HEIGHT = 144
-PIPE_WIDTH = 41
-
-SNAKE_WIDTH = 28
-SNAKE_HEIGHT = 18
+PlayState["name"] = "play"
 
 function PlayState:init()
     self.snake = Snake()
     self.pipes = {}
     self.timer = 0
+    self.spawn_time = 0
 
     -- Starts keeping track of the player's score
     self.score = 0
 
-    self.last_y = -PIPE_HEIGHT + math.random(80) + 20
+    -- Last recorded y for balancing out the next gap's height
+    self.last_y = -PIPE_HEIGHT + Toolbox.random(20, 100)
 end
 
 -- TODO: Make it so pipes spawn like this: few -> more -> few -> even more/for more time/closer/tighter and so on
@@ -27,17 +21,20 @@ end
 function PlayState:update(dt)
     self.timer = self.timer + dt
 
-    if self.timer > 2 then
-        local y = math.max(
-            -PIPE_HEIGHT + 10,
-            math.min(
-                self.last_y + math.random(-20, 20),
-                VIRTUAL_HEIGHT - 90 - PIPE_HEIGHT
-            )
+    if self.timer > self.spawn_time then
+        self.timer = 0
+        self.spawn_time = Toolbox.random(1, 2.6, 1)
+
+        local y = Toolbox.symmetric_random(GAP_Y_JITTER) * ((self.spawn_time + 1) / 2)
+
+        y = Toolbox.clamp(
+            -- TODO: Make the randomness from gap placement be influenced by the distance
+            self.last_y + y, -- New gap placed +/- 30 from the previous one
+            -PIPE_HEIGHT + 14, -- The highest point the gap can be
+            VIRTUAL_HEIGHT - GAP_MAX - PIPE_HEIGHT - 58 -- The lowest point the gap can be
         )
         self.last_y = y
         table.insert(self.pipes, PipePair(y))
-        self.timer = 0
     end
 
     for k, pipe in pairs(self.pipes) do
@@ -89,6 +86,8 @@ function PlayState:update(dt)
         gSounds["hurt"]()
         gSounds["boom"]()
     end
+
+    -- TODO: Add a "skybox" collision check
 end
 
 function PlayState:render()
@@ -104,4 +103,10 @@ function PlayState:render()
     )
 
     self.snake:render()
+
+    -- Render pause overlay
+    if paused then
+        love.graphics.setFont(lg_flappy_font)
+        love.graphics.printf("PAUSED", 0, VIRTUAL_HEIGHT / 2, VIRTUAL_WIDTH, "center")
+    end
 end

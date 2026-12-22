@@ -1,7 +1,5 @@
 Snake = Class{}
 
-local GRAVITY = 850
-
 function Snake:init()
     -- Load the snake img and assign its dimensions
     self.image = love.graphics.newImage("imgs/cobrinha_cabeça0.png")
@@ -9,18 +7,17 @@ function Snake:init()
     self.height = self.image:getHeight() -- 18
 
     -- Place snake in the middle of the screen
-    self.x = VIRTUAL_WIDTH / 2 - (self.width)
-    self.y = VIRTUAL_HEIGHT / 2 - (self.height)
+    self.x = VIRTUAL_WIDTH / 2 - (self.width / 2)
+    self.y = VIRTUAL_HEIGHT / 2 - (self.height / 2)
 
     -- Vertical Velocity
     self.dy = 0
 end
 
 function Snake:collides(pipe)
-    -- AABB with an offset of 2 for the top & left and 4 for the bottom & right
-    if (self.x + 2) + (self.width - 4) >= pipe.x and self.x + 2 <= pipe.x + PIPE_WIDTH then
-        if (self.y + 2) + (self.height - 4) >= pipe.y and self.y + 2 <= pipe.y + PIPE_HEIGHT then
-            print("BANG!")
+    -- AABB with an offset of 2 to give some margin of error 
+    if (self.x + 2) + (self.width - 2) >= pipe.x and self.x + 2 <= pipe.x + PIPE_WIDTH then
+        if (self.y + 2) + (self.height - 2) >= pipe.y and self.y + 2 <= pipe.y + PIPE_HEIGHT then
             return true
         end
     end
@@ -29,9 +26,12 @@ function Snake:collides(pipe)
 end
 
 function Snake:update(dt)
-    -- TODO: Limit dy & y for performance reasons
+    -- TODO: Clamp dy & y for performance reasons
     -- Apply gravity to vertical speed
     self.dy = self.dy + GRAVITY * dt
+
+    -- TODO: Improve jump mechanics
+    -- TODO: Add flapping sounds for each jump perhaps
 
     -- TODO: Input config
     -- TODO: Decide wether to make its jump strength related to how long/hard the button was pressed, I could instead of track time make each frame in which the button as pressed deduct some amount from dy up to a limit and it'd only start deducting again after release and/or falling a bit

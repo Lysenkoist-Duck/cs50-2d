@@ -2,6 +2,7 @@ StateMachine = Class{}
 
 function StateMachine:init(states)
     self.empty = {
+        name = "empty",
         render = function() end,
         update = function() end,
         processAI = function() end,
@@ -16,8 +17,8 @@ function StateMachine:change(state_name, params)
     assert(self.states[state_name]) -- Checks if future state exists
     self.current:exit() -- Exits previous state
 
-    self.current = self.states[state_name]() -- Effectively changes current state for the future state
-    self.current:enter(params) -- Boot up the new state with the given params, if any
+    self.current = self.states[state_name]() -- Changes current state for the future state, and also runs the new state's init method, but doesn't insert the given parameters yet
+    self.current:enter(params) -- Boot up the new state effectively with the given params, if any
 end
 
 function StateMachine:update(dt)

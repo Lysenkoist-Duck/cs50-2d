@@ -81,7 +81,7 @@ function Paddle:generate_stop_error()
 
     if range then
         -- Choose an integer tolerance from this AI's configured range.
-        self.stop_error = math.random(range[1], range[2])
+        self.stop_error = Toolbox.random(range[1], range[2])
     else
         self.stop_error = 0
     end
@@ -167,13 +167,13 @@ function Paddle:react(ball, dt)
 
     -- Choose one aiming error when the ball starts approaching.
     if ball_incoming and not self.was_ball_incoming then
-        local offset = math.random(
+        local offset = Toolbox.random(
             aim_error_range[1],
             aim_error_range[2]
         )
 
         -- Randomly aim above or below the predicted position.
-        if math.random(0, 1) == 0 then
+        if Toolbox.random(0, 1) == 0 then
             offset = -offset
         end
 
@@ -242,7 +242,7 @@ function Paddle:react(ball, dt)
                 or target_distance <= self.stop_error then
 
                 -- Stay stopped and schedule the next evaluation.
-                self.reaction_time = Toolbox.random_between(reaction)
+                self.reaction_time = Toolbox.random(reaction[1], reaction[2])
             else
                 -- Begin moving toward the newly selected target.
                 if self.y > target then
@@ -251,7 +251,7 @@ function Paddle:react(ball, dt)
                     self.ai_dir = 1
                 end
 
-                self.reaction_time = Toolbox.random_between(reaction)
+                self.reaction_time = Toolbox.random(reaction[1], reaction[2])
             end
 
         elseif target_distance <= self.stop_error then
@@ -260,7 +260,7 @@ function Paddle:react(ball, dt)
             self.stopped_target = target
             self:generate_stop_error()
 
-            self.reaction_time = Toolbox.random_between(reaction)
+            self.reaction_time = Toolbox.random(reaction[1], reaction[2])
 
         else
             -- Update direction only at this decision point.
@@ -270,7 +270,7 @@ function Paddle:react(ball, dt)
                 self.ai_dir = 1
             end
 
-            self.reaction_time = Toolbox.random_between(reaction)
+            self.reaction_time = Toolbox.random(reaction[1], reaction[2])
         end
     end
 
@@ -298,7 +298,7 @@ function Paddle:react(ball, dt)
 
             -- Begin a fresh reaction interval after stopping.
             self.timer = 0
-            self.reaction_time = Toolbox.random_between(reaction)
+            self.reaction_time = Toolbox.random(reaction[1], reaction[2])
 
             self:move(0, dt)
         end

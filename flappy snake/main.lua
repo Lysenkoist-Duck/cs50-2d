@@ -5,6 +5,30 @@ WINDOW_HEIGHT = 720
 VIRTUAL_WIDTH = 480
 VIRTUAL_HEIGHT = 270
 
+-- Pipe
+-- Base value for the gap between the pipes
+--  a random offset will be added later
+GAP_BASE = 100
+GAP_JITTER = {-15, 15} -- How much the size of the gap varies
+GAP_MAX = GAP_BASE + GAP_JITTER[2] -- Base + Max Jitter
+
+GAP_Y_JITTER = 32 -- Jittering of the gap's placement
+
+-- Inverted scroll, aka the speed at which the pipe goes right to left
+PIPE_SPEED = 60 -- px/s
+
+-- TODO: Get it from the img itself
+-- pipe.png dimensions
+PIPE_HEIGHT = 144
+PIPE_WIDTH = 41
+
+-- Snake
+SNAKE_WIDTH = 28
+SNAKE_HEIGHT = 18
+
+-- Downwards acceleration
+GRAVITY = 850 -- px/s²
+
 package.path = package.path .. ";" .. os.getenv("HOME") .. "/Projects/cs50 2d/lua-libs/?.lua"
 
 push = require "push"
@@ -38,6 +62,8 @@ local SCROLL_SPEEDS = {
     ["nature"] = 50, -- Similar to ground, since it's supposedly quite close to it
     ["ground"] = 60,
 }
+
+paused = false
 
 
 function love.load()
@@ -75,6 +101,9 @@ function love.load()
         ["hurt"] = Audio.newSound("hurt.wav"),
         
         ["score"] = Audio.newSound("score.wav"),
+
+        -- TODO: Get a nicer pause sound from EBXR
+        ["pause"] = Audio.newSound("pause.wav"),
 
         ["music"] = Audio.newMusic("pixel_flight.wav")
     }
@@ -155,6 +184,17 @@ function love.keypressed(key)
                 upscale = "normal"
             }
         )
+    
+    elseif key == 'p' then -- TODO: Make a pause state with options and even countdown before resuming optionally
+        if gStateMachine.current.name == "play" then
+            paused = not paused
+            if paused then
+                gSounds["music"]:pause()
+                gSounds["pause"]()
+            else
+                gSounds["music"]:play()
+            end
+        end
     end
 end
 
@@ -176,15 +216,17 @@ end
 function love.update(dt)
     -- Update game elements
 
-    -- Scroll bg elements across the screen at different speeds
+    if not paused then
+        -- Scroll bg elements across the screen at different speeds
 
-    scroll_counters["background"] = (scroll_counters["background"] + SCROLL_SPEEDS["background"] * dt) % LOOPING_POINT
+        scroll_counters["background"] = (scroll_counters["background"] + SCROLL_SPEEDS["background"] * dt) % LOOPING_POINT
 
-    scroll_counters["nature"] = (scroll_counters["nature"] + SCROLL_SPEEDS["nature"] * dt) % LOOPING_POINT
+        scroll_counters["nature"] = (scroll_counters["nature"] + SCROLL_SPEEDS["nature"] * dt) % LOOPING_POINT
 
-    scroll_counters["ground"] = (scroll_counters["ground"] + SCROLL_SPEEDS["ground"] * dt) % LOOPING_POINT
+        scroll_counters["ground"] = (scroll_counters["ground"] + SCROLL_SPEEDS["ground"] * dt) % LOOPING_POINT
 
-    gStateMachine:update(dt)
+        gStateMachine:update(dt)
+    end
 
     love.keyboard.keysPressed = {}
     love.mouse.buttonsPressed = {}
@@ -200,12 +242,11 @@ function love.draw()
     love.graphics.draw(nature, -scroll_counters["nature"], 0)
     love.graphics.draw(nature, -scroll_counters["nature"] + LOOPING_POINT, 0)
 
+    -- Render game elements
     gStateMachine:render()
 
     love.graphics.draw(ground, -scroll_counters["ground"], 0)
     love.graphics.draw(ground, -scroll_counters["ground"] + LOOPING_POINT, 0)
-
-    -- Render game elements
 
     if show_fps then
         Debug.display_fps()

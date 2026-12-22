@@ -1,16 +1,16 @@
 PipePair = Class{}
 
-local GAP_HEIGHT = 75
-
 function PipePair:init(y)
     -- Spawn the pipes after the right edge of the screen
     self.x = VIRTUAL_WIDTH + 32
 
     self.y = y
 
+    local cur_gap = GAP_BASE + Toolbox.random(GAP_JITTER[1], GAP_JITTER[2])
+
     self.pipes = {
         ["upper"] = Pipe("upper", self.y),
-        ["lower"] = Pipe("lower", self.y + PIPE_HEIGHT + GAP_HEIGHT)
+        ["lower"] = Pipe("lower", self.y + PIPE_HEIGHT + cur_gap)
     }
 
     -- Removal flag

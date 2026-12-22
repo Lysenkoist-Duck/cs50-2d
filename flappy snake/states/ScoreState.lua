@@ -1,5 +1,7 @@
 ScoreState = Class{__includes = BaseState}
 
+ScoreState["name"] = "score"
+
 function ScoreState:enter(params)
     self.score = params.score
 end

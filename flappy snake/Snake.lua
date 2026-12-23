@@ -15,9 +15,9 @@ function Snake:init()
 end
 
 function Snake:collides(pipe)
-    -- AABB with an offset of 2 to give some margin of error 
-    if (self.x + 2) + (self.width - 2) >= pipe.x and self.x + 2 <= pipe.x + PIPE_WIDTH then
-        if (self.y + 2) + (self.height - 2) >= pipe.y and self.y + 2 <= pipe.y + PIPE_HEIGHT then
+    -- AABB with an offset of 2 to give a margin of error 
+    if (self.x + 2) + (self.width - 4) >= pipe.x and self.x + 2 <= pipe.x + PIPE_WIDTH then
+        if (self.y + 2) + (self.height - 4) >= pipe.y and self.y + 2 <= pipe.y + PIPE_HEIGHT then
             return true
         end
     end

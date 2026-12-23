@@ -4,6 +4,9 @@ ScoreState["name"] = "score"
 
 function ScoreState:enter(params)
     self.score = params.score
+    
+    self.pipes = params.pipes
+    self.snake = params.snake
 end
 
 function ScoreState:update(dt)
@@ -38,4 +41,10 @@ function ScoreState:render()
         VIRTUAL_WIDTH,
         "center"
     )
+
+    for k, pipe in pairs(self.pipes) do
+        pipe:render()
+    end
+
+    self.snake:render()
 end

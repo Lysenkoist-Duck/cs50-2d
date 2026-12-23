@@ -64,6 +64,7 @@ local SCROLL_SPEEDS = {
 }
 
 paused = false
+scrolling = true
 
 
 function love.load()
@@ -217,14 +218,15 @@ function love.update(dt)
     -- Update game elements
 
     if not paused then
-        -- Scroll bg elements across the screen at different speeds
+        if scrolling then
+            -- Scroll bg elements across the screen at different speeds
 
-        scroll_counters["background"] = (scroll_counters["background"] + SCROLL_SPEEDS["background"] * dt) % LOOPING_POINT
+            scroll_counters["background"] = (scroll_counters["background"] + SCROLL_SPEEDS["background"] * dt) % LOOPING_POINT
 
-        scroll_counters["nature"] = (scroll_counters["nature"] + SCROLL_SPEEDS["nature"] * dt) % LOOPING_POINT
+            scroll_counters["nature"] = (scroll_counters["nature"] + SCROLL_SPEEDS["nature"] * dt) % LOOPING_POINT
 
-        scroll_counters["ground"] = (scroll_counters["ground"] + SCROLL_SPEEDS["ground"] * dt) % LOOPING_POINT
-
+            scroll_counters["ground"] = (scroll_counters["ground"] + SCROLL_SPEEDS["ground"] * dt) % LOOPING_POINT
+        end
         gStateMachine:update(dt)
     end
 

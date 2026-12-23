@@ -14,7 +14,7 @@ function CountdownState:update(dt)
     self.timer = self.timer + dt
 
     if self.timer > COUNTDOWN_TIME then
-        self.timer = self.timer % COUNTDOWN_TIME
+        self.timer = self.timer % COUNTDOWN_TIME -- Carries on the remainder instead of resetting, so it's more accurate
         self.count = self.count - 1
 
         if self.count == 0 then

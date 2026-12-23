@@ -8,11 +8,11 @@ VIRTUAL_HEIGHT = 270
 -- Pipe
 -- Base value for the gap between the pipes
 --  a random offset will be added later
-GAP_BASE = 100
+GAP_BASE = 75
 GAP_JITTER = {-15, 15} -- How much the size of the gap varies
 GAP_MAX = GAP_BASE + GAP_JITTER[2] -- Base + Max Jitter
 
-GAP_Y_JITTER = 32 -- Jittering of the gap's placement
+GAP_Y_JITTER = 32 -- Vertical jittering of the gap's placement in relation to its predecessor
 
 -- Inverted scroll, aka the speed at which the pipe goes right to left
 PIPE_SPEED = 60 -- px/s
@@ -22,9 +22,11 @@ PIPE_SPEED = 60 -- px/s
 PIPE_HEIGHT = 144
 PIPE_WIDTH = 41
 
--- Snake
-SNAKE_WIDTH = 28
-SNAKE_HEIGHT = 18
+-- Snake jump constants
+RANGE = 320
+MIN_FACOTR = 0.2
+X_STR = 320
+Z_STR = 160
 
 -- Downwards acceleration
 GRAVITY = 850 -- px/s²
@@ -64,7 +66,6 @@ local SCROLL_SPEEDS = {
 }
 
 paused = false
-scrolling = true
 
 
 function love.load()

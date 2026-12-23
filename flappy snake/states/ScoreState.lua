@@ -3,6 +3,13 @@ ScoreState = Class{__includes = BaseState}
 ScoreState["name"] = "score"
 
 function ScoreState:enter(params)
+    --[[
+        Receives the score, pipes and snake from the PlayState
+
+        The score is displayed
+
+        The pipes and sneaks are rendered in place
+    ]]
     self.score = params.score
     
     self.pipes = params.pipes
@@ -16,6 +23,12 @@ function ScoreState:update(dt)
 end
 
 function ScoreState:render()
+    for k, pipe in pairs(self.pipes) do
+        pipe:render()
+    end
+
+    self.snake:render()
+
     love.graphics.setFont(md_flappy_font)
     love.graphics.printf(
         "GAME OVER",
@@ -41,10 +54,4 @@ function ScoreState:render()
         VIRTUAL_WIDTH,
         "center"
     )
-
-    for k, pipe in pairs(self.pipes) do
-        pipe:render()
-    end
-
-    self.snake:render()
 end

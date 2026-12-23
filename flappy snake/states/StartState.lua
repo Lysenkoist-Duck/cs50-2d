@@ -12,6 +12,10 @@ function StartState:init()
     self.blink_time = .25  -- Time spent not being rendered
 end
 
+function StartState:enter()
+    scrolling = true -- Starts the bg scrolling both in the game's boot and after a player's defeat
+end
+
 function StartState:update(dt)
     if love.keyboard.wasPressed('enter') or love.keyboard.wasPressed('return') or love.mouse.wasPressed(1) then
         gStateMachine:change("countdown")

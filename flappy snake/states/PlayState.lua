@@ -7,6 +7,7 @@ function PlayState:init()
     self.pipes = {}
     self.timer = 0      -- Counter
     self.spawn_time = 0 -- Ensures the 1st pipe spawns instantly
+    self.last_spawn_time = 0
 
     -- Starts keeping track of the player's score
     self.score = 0
@@ -15,8 +16,19 @@ function PlayState:init()
     self.last_y = -PIPE_HEIGHT + Toolbox.random(20, 100)
 end
 
-function PlayState:enter()
-    scrolling = true
+-- Helper function for the update function
+function PlayState:die()
+    gSounds["hurt"]()
+    gSounds["boom"]()
+
+    gStateMachine:change(
+        "score",
+        {
+            score = self.score,
+            pipes = self.pipes,
+            snake = self.snake
+        }
+    )
 end
 
 -- TODO: Make it so pipes spawn like this: few -> more -> few -> even more/for more time/closer/tighter and so on
@@ -31,7 +43,7 @@ function PlayState:update(dt)
         self.spawn_time = Toolbox.random(1, 2.6, 1)
 
         -- Allows for farther away pipes to have more distanced gaps
-        local y = Toolbox.symmetric_random(GAP_Y_JITTER) * ((self.spawn_time + 1) / 2)
+        local y = Toolbox.symmetric_random(GAP_Y_JITTER) * ((self.last_spawn_time + 1) / 2)
 
         y = Toolbox.clamp(
             -- TODO: Make the randomness from gap placement be influenced by the distance
@@ -73,16 +85,7 @@ function PlayState:update(dt)
     for k, pipe in pairs(self.pipes) do
         for l, p in pairs(pipe.pipes) do
             if self.snake:collides(p) then
-                gStateMachine:change(
-                    "score",
-                    {
-                        score = self.score,
-                        pipes = self.pipes,
-                        snake = self.snake
-                    }
-                )
-                gSounds["hurt"]()
-                gSounds["boom"]()
+                self:die()
                 return
             end
         end
@@ -90,22 +93,17 @@ function PlayState:update(dt)
 
     -- Ground collision check
     if self.snake.y > VIRTUAL_HEIGHT - 54 then -- My ground is 43 pixels tall
-        gStateMachine:change(
-            "score",
-            {
-                score = self.score,
-                pipes = self.pipes,
-                snake = self.snake
-            }
-        )
-        gSounds["hurt"]()
-        gSounds["boom"]()
+        self:die()
     end
 
-    -- TODO: Add a "skybox" collision check
-    if self.snake.y < VIRTUAL_HEIGHT then
+    -- TODO: Replace for occasional top barrier
+    -- Skybox collision check
+    if self.snake.y < 0 then
+        self:die()
     end
 
+    -- Update last spawn time to adjust the next gap's y
+    self.last_spawn_time = self.spawn_time
 end
 
 function PlayState:render()
@@ -130,5 +128,5 @@ function PlayState:render()
 end
 
 function PlayState:exit()
-    scrolling = false
+    scrolling = false -- Freezes the game once the snake dies
 end

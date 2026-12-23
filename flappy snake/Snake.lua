@@ -30,23 +30,26 @@ function Snake:update(dt)
     -- Apply gravity to vertical speed
     self.dy = self.dy + GRAVITY * dt
 
-    -- TODO: Improve jump mechanics
-    -- TODO: Add flapping sounds for each jump perhaps
+    local base
 
-    -- TODO: Input config
-    -- TODO: Decide wether to make its jump strength related to how long/hard the button was pressed, I could instead of track time make each frame in which the button as pressed deduct some amount from dy up to a limit and it'd only start deducting again after release and/or falling a bit
-    --  Alternatively, make different buttons for different jumps
+    -- TODO: Add flapping sounds for each jump perhaps
+    -- TODO: Input configuration
     -- Apply negative vertical acceleration on SPACE
     if love.keyboard.wasPressed('x') or love.keyboard.wasPressed('space') or love.mouse.wasPressed(2) then
-        self.dy = -320
-        gSounds["jump"]()
+        base = X_STR
     elseif love.keyboard.wasPressed('z') or love.mouse.wasPressed(1) then
-        self.dy = -160
-        gSounds["lil_jump"]()
-    -- TODO: Ponder wether deducting a value from dy wouldn't be more interesting sometimes at least
-
-    -- TODO: Ponder about more interesting ways to tweak the gameplay, like cooldown for the different jumps, dashes, and other movement options, aside from power up and foods that give you more health and attach tails onto the snake
+        base = Z_STR
     end
+
+    if base then
+        local proximity = 1 - math.min(math.abs(self.dy) / RANGE, 1)
+        proximity = math.max(proximity, MIN_FACTOR)
+        self.dy = -base * proximity
+
+        -- TODO: Adjust pitch by actual jump strength (effect dy?)
+        gSounds[base == X_STR and "jump" or "lil_jump"]()
+    end
+    -- TODO: Add dashes, and other movement options, aside from power up and foods that give you more health and attach tails onto the snake
 
     -- Apply vertical speed to vertical position
     self.y = self.y + self.dy * dt

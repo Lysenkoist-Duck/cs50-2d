@@ -23,10 +23,10 @@ PIPE_HEIGHT = 144
 PIPE_WIDTH = 41
 
 -- Snake jump constants
-RANGE = 320
-MIN_FACOTR = 0.2
-X_STR = 320
-Z_STR = 160
+RANGE = 320 -- Defines the time window for doing the best jump
+MIN_FACTOR = 0.15  -- Punishes button-mashing, the lower the harder
+X_STR = 350
+Z_STR = 50
 
 -- Downwards acceleration
 GRAVITY = 850 -- px/s²

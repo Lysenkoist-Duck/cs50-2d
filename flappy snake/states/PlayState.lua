@@ -98,7 +98,7 @@ function PlayState:update(dt)
 
     -- TODO: Replace for occasional top barrier
     -- Skybox collision check
-    if self.snake.y < 0 then
+    if self.snake.y < -40 then
         self:die()
     end
 
